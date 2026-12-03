@@ -139,8 +139,45 @@ function setMenu(on) { document.body.classList.toggle('menu-open', on); $('menuB
 $('menuBtn').onclick = () => setMenu(!document.body.classList.contains('menu-open'));
 function renderNav(active) {
   $('nav').innerHTML = `<a href="#/" class="${active === 'home' ? 'on' : ''}">الرئيسية</a>` +
-    COURSES.map((c, i) => `<a href="#/c/${i}" class="${active === c ? 'on' : ''}" style="--c:${cinfo(c).c}">${esc(c)}</a>`).join('');
+    COURSES.map((c, i) => `<a href="#/c/${i}" class="${active === c ? 'on' : ''}" style="--c:${cinfo(c).c}">${esc(c)}</a>`).join('') +
+    `<a href="#/play" class="play-link ${active === 'play' ? 'on' : ''}">المحرر الحر</a>`;
 }
+const H = '#include <iostream>\nusing namespace std;\n\n';
+const PLAY_TPL = [
+  ['برنامج فارغ', H + 'int main() {\n    cout << "Hello, FS_Lab!" << endl;\n    return 0;\n}\n'],
+  ['متغيرات وإدخال', H + 'int main() {\n    int a, b;\n    cout << "Enter two numbers: ";\n    cin >> a >> b;\n    int sum = a + b;\n    cout << "Sum = " << sum << endl;\n    return 0;\n}\n'],
+  ['شرط if', H + 'int main() {\n    int mark;\n    cin >> mark;\n    if (mark >= 50)\n        cout << "Pass" << endl;\n    else\n        cout << "Fail" << endl;\n    return 0;\n}\n'],
+  ['حلقة for', H + 'int main() {\n    int sum = 0;\n    for (int i = 1; i <= 5; i++) {\n        sum += i;\n    }\n    cout << sum << endl;\n    return 0;\n}\n'],
+  ['مصفوفة', H + 'int main() {\n    int a[5] = {4, 9, 1, 7, 3};\n    int mx = a[0];\n    for (int i = 1; i < 5; i++)\n        if (a[i] > mx) mx = a[i];\n    cout << "Max = " << mx << endl;\n    return 0;\n}\n'],
+  ['دالة', H + 'int square(int x) {\n    return x * x;\n}\n\nint main() {\n    int n = 4;\n    cout << square(n) + square(3) << endl;\n    return 0;\n}\n'],
+  ['مؤشرات', H + 'int main() {\n    int x = 10;\n    int* p = &x;\n    *p = 25;\n    cout << x << " " << *p << endl;\n    return 0;\n}\n'],
+  ['قائمة مترابطة', H + 'struct Node {\n    int data;\n    Node* next;\n};\n\nint main() {\n    Node* head = new Node{1, nullptr};\n    head->next = new Node{2, nullptr};\n    head->next->next = new Node{3, nullptr};\n    for (Node* p = head; p != nullptr; p = p->next)\n        cout << p->data << " ";\n    cout << endl;\n    return 0;\n}\n'],
+  ['كلاس', H + 'class Student {\nprivate:\n    string name;\n    int mark;\n\npublic:\n    Student(string n, int m) : name(n), mark(m) {}\n\n    void show() const {\n        cout << name << ": " << mark << endl;\n    }\n};\n\nint main() {\n    Student s("Ali", 85);\n    s.show();\n    return 0;\n}\n'],
+];
+/* free editor: write any C++ program and run it step by step (no lessons) */
+const PLAY = { id: 'play', course: '', title: 'المحرر الحر', tag: 'C++', examples: [{ id: 'play', title: 'برنامجك', code: PLAY_TPL[0][1], free: true }], challenges: [], quiz: [] };
+function viewPlay() {
+  lesson = PLAY; tab = 'play';
+  show('vLesson'); renderNav('play'); document.title = 'المحرر الحر · FS_Lab';
+  $('lConcept').hidden = true; $('lQuiz').hidden = true; $('work').hidden = false;
+  $('work').dataset.tab = 'play';
+  $('lhead').style.setProperty('--c', '#2dd4bf');
+  $('lhead').innerHTML = `
+    <div class="lh-title"><h1>المحرر الحر</h1>
+      <div class="play-bar"><label>ابدأ من قالب <select id="plTpl"><option value="">اختر…</option>${PLAY_TPL.map(([t], i) => `<option value="${i}">${t}</option>`).join('')}</select></label>
+      <button class="btn sm ghost" id="plNew">برنامج جديد</button></div></div>
+    <p class="play-hint">اكتب أي برنامج <bdi dir="ltr">C++</bdi> واضغط <b>خطوة</b> لتشاهد تنفيذه سطرًا بسطر مع الشرح والذاكرة والكونسول. يُحفظ برنامجك على هذا الجهاز تلقائيًا.</p>`;
+  const put = (src) => {
+    if (code.value.trim() && code.value !== src && !PLAY_TPL.some(([, t]) => t === code.value) && !confirm('سيُستبدل البرنامج الحالي. هل تريد المتابعة؟')) return false;
+    code.value = src; errLine = null; resetRun(); paint(); saveCode(); return true;
+  };
+  $('plTpl').onchange = () => { const i = $('plTpl').value; if (i !== '' && !put(PLAY_TPL[+i][1])) $('plTpl').value = ''; };
+  $('plNew').onclick = () => put(PLAY_TPL[0][1]);
+  if (item !== PLAY.examples[0]) openItem(PLAY.examples[0]); else paint();
+  $('edKind').textContent = 'المحرر الحر';
+  window.scrollTo(0, 0);
+}
+
 const bar = (x, c) => `<div class="bar"><i style="width:${Math.round(100 * x)}%;${c ? 'background:' + c : ''}"></i></div>`;
 
 /* ---- home ---- */
@@ -158,7 +195,7 @@ function viewHome() {
       <span class="eyebrow">مختبر <bdi dir="ltr">C++</bdi> التفاعلي</span>
       <h1>افهم ما يحدث <em>داخل</em> برنامجك، سطرًا بسطر</h1>
       <p>اختر مثالًا أو اكتب برنامجك، ثم نفّذه خطوة بخطوة: ترى قيمة كل متغير في الذاكرة، ونتيجة كل شرط، وجدول تتبّع الحلقات، وما يظهر على الشاشة، مع شرح بالعربية لكل خطوة.</p>
-      <div class="cta">${cont}<a class="btn big ghost" href="#/c/0" id="toCourses">تصفّح المواد</a></div>
+      <div class="cta">${cont}<a class="btn big ghost" href="#/c/0" id="toCourses">تصفّح المواد</a><a class="btn big ghost" href="#/play">المحرر الحر</a></div>
       ${lastL ? `<div class="last">آخر درس فتحته: <a href="${lastH}">${bidi(lastL.title)}</a> <span>· ${esc(lastL.course)}</span></div>` : ''}
     </div>
     <div class="demo" aria-hidden="true">
@@ -275,12 +312,13 @@ function renderRail() {
 $('itSel').onchange = () => go(href(lesson, tab, +$('itSel').value));
 $('itPrev').onclick = () => { const k = itemsOf(tab).indexOf(item); if (k > 0) go(href(lesson, tab, k - 1)); };
 $('itNext').onclick = () => { const l = itemsOf(tab), k = l.indexOf(item); if (k < l.length - 1) go(href(lesson, tab, k + 1)); };
-function refreshProgress() { renderLHead(); if (!$('work').hidden) renderRail(); }
+function refreshProgress() { if (lesson !== PLAY) renderLHead(); if (!$('work').hidden) renderRail(); }
 
 function parseHash(h) { return String(h || '').replace(/^#\/?/, '').split('/'); }
 function route() {
   if (Q) closeQuiz();
   const p = parseHash(location.hash);
+  if (p[0] === 'play') return viewPlay();
   if (p[0] === 'c') return viewCourse(+p[1] || 0);
   if (p[0] === 'l') { const L = LESSONS.find((x) => x.id === p[1]); if (L) return viewLesson(L, p[2], p[3]); }
   viewHome();
@@ -333,7 +371,7 @@ function openItem(x) {
   item = x;
   const isCh = !!x.tests;
   const saved = store.get('code.' + x.id, null);
-  code.value = (isCh && saved) || x.code;
+  code.value = ((isCh || x.free) && saved) || x.code;
   $('edKind').textContent = tab === 'trace' ? 'سؤال تتبّع من الاختبار' : isCh ? 'سؤال مقالي' : 'مثال';
   $('edTitle').innerHTML = x.title;
   $('task').className = 'task' + (isCh ? ' on' : '');
@@ -344,7 +382,7 @@ function openItem(x) {
   errLine = null; resetRun(); renderRail(); paint();
   wrap.scrollTop = 0;
 }
-function saveCode() { if (item && item.tests) store.set('code.' + item.id, code.value); }
+function saveCode() { if (item && (item.tests || item.free)) store.set('code.' + item.id, code.value); }
 
 /* ---------------- run session ---------------- */
 let session = null, playTimer = null;
