@@ -140,7 +140,7 @@ $('menuBtn').onclick = () => setMenu(!document.body.classList.contains('menu-ope
 function renderNav(active) {
   $('nav').innerHTML = `<a href="#/" class="${active === 'home' ? 'on' : ''}">الرئيسية</a>` +
     COURSES.map((c, i) => `<a href="#/c/${i}" class="${active === c ? 'on' : ''}" style="--c:${cinfo(c).c}">${esc(c)}</a>`).join('') +
-    `<a href="#/play" class="play-link ${active === 'play' ? 'on' : ''}">المحرر الحر</a>`;
+    `<a href="#/play" class="play-link ${active === 'play' ? 'on' : ''}">المختبر</a>`;
 }
 const H = '#include <iostream>\nusing namespace std;\n\n';
 const PLAY_TPL = [
@@ -155,15 +155,15 @@ const PLAY_TPL = [
   ['كلاس', H + 'class Student {\nprivate:\n    string name;\n    int mark;\n\npublic:\n    Student(string n, int m) : name(n), mark(m) {}\n\n    void show() const {\n        cout << name << ": " << mark << endl;\n    }\n};\n\nint main() {\n    Student s("Ali", 85);\n    s.show();\n    return 0;\n}\n'],
 ];
 /* free editor: write any C++ program and run it step by step (no lessons) */
-const PLAY = { id: 'play', course: '', title: 'المحرر الحر', tag: 'C++', examples: [{ id: 'play', title: 'برنامجك', code: PLAY_TPL[0][1], free: true }], challenges: [], quiz: [] };
+const PLAY = { id: 'play', course: '', title: 'المختبر', tag: 'C++', examples: [{ id: 'play', title: 'برنامجك', code: PLAY_TPL[0][1], free: true }], challenges: [], quiz: [] };
 function viewPlay() {
   lesson = PLAY; tab = 'play';
-  show('vLesson'); renderNav('play'); document.title = 'المحرر الحر · FS_Lab';
+  show('vLesson'); renderNav('play'); document.title = 'المختبر · FS_Lab';
   $('lConcept').hidden = true; $('lQuiz').hidden = true; $('work').hidden = false;
   $('work').dataset.tab = 'play';
   $('lhead').style.setProperty('--c', '#2dd4bf');
   $('lhead').innerHTML = `
-    <div class="lh-title"><h1>المحرر الحر</h1>
+    <div class="lh-title"><h1>المختبر</h1>
       <div class="play-bar"><label>ابدأ من قالب <select id="plTpl"><option value="">اختر…</option>${PLAY_TPL.map(([t], i) => `<option value="${i}">${t}</option>`).join('')}</select></label>
       <button class="btn sm ghost" id="plNew">برنامج جديد</button></div></div>
     <p class="play-hint">اكتب أي برنامج <bdi dir="ltr">C++</bdi> واضغط <b>خطوة</b> لتشاهد تنفيذه سطرًا بسطر مع الشرح والذاكرة والكونسول. يُحفظ برنامجك على هذا الجهاز تلقائيًا.</p>`;
@@ -174,7 +174,7 @@ function viewPlay() {
   $('plTpl').onchange = () => { const i = $('plTpl').value; if (i !== '' && !put(PLAY_TPL[+i][1])) $('plTpl').value = ''; };
   $('plNew').onclick = () => put(PLAY_TPL[0][1]);
   if (item !== PLAY.examples[0]) openItem(PLAY.examples[0]); else paint();
-  $('edKind').textContent = 'المحرر الحر';
+  $('edKind').textContent = 'المختبر';
   window.scrollTo(0, 0);
 }
 
@@ -195,7 +195,7 @@ function viewHome() {
       <span class="eyebrow">مختبر <bdi dir="ltr">C++</bdi> التفاعلي</span>
       <h1>افهم ما يحدث <em>داخل</em> برنامجك، سطرًا بسطر</h1>
       <p>اختر مثالًا أو اكتب برنامجك، ثم نفّذه خطوة بخطوة: ترى قيمة كل متغير في الذاكرة، ونتيجة كل شرط، وجدول تتبّع الحلقات، وما يظهر على الشاشة، مع شرح بالعربية لكل خطوة.</p>
-      <div class="cta">${cont}<a class="btn big ghost" href="#/c/0" id="toCourses">تصفّح المواد</a><a class="btn big ghost" href="#/play">المحرر الحر</a></div>
+      <div class="cta">${cont}<a class="btn big ghost" href="#/c/0" id="toCourses">تصفّح المواد</a><a class="btn big ghost" href="#/play">المختبر</a></div>
       ${lastL ? `<div class="last">آخر درس فتحته: <a href="${lastH}">${bidi(lastL.title)}</a> <span>· ${esc(lastL.course)}</span></div>` : ''}
     </div>
     <div class="demo" aria-hidden="true">
